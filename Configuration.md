@@ -191,7 +191,7 @@ Esse.config.indices_directory # => "app/indices"
 
 Esse.config.cluster(:default).client # => #<Elasticsearch::Transport::Client:0x00007f8b1c0b6b58>
 
-Esse.config.cluster(:default).wait_for_status! # => true
+Esse.config.cluster(:default).wait_for_status! # => :ok
 
 Esse.config.cluster(:default).readonly? # => false
 
