@@ -30,8 +30,8 @@ end
 
 ## Global Configurations
 
-* **indices_directory** - The directory where the index classes are located. Default: `app/indices`
-* **bulk_wait_interval** - The time to wait before sending the bulk request to the elasticsearch/opensearch cluster. Default: `0.1`
+* **indices_directory=** - The directory where the index classes are located. Default: `app/indices`
+* **bulk_wait_interval=** - The time to wait before sending the bulk request to the elasticsearch/opensearch cluster. Default: `0.1`
 
 ## Cluster Configurations
 
@@ -79,12 +79,12 @@ end
 
 There are many other configurations you can set in the cluster:
 
-* **client** - The elasticsearch/opensearch client. Default: `Elasticsearch::Client.new`. (Already covered in the previous section)
-* **index_prefix** - The prefix to be added to the index name. Default: `nil`. This is useful when you want to use the same cluster for different environments (e.g. `development`, `staging`, `production`). Or when you want to isolate the indices of different contexts (e.g. `sales`, `customers`, `products`).
-* **settings** - The index settings. Default: `{}`. You can use this to set the number of shards, replicas, etc. The value of this setting will be merged with the index settings.
-* **mappings** - The index mappings. Default: `{}`. You can use this to set the index mappings. The value of this setting will be merged with the index mappings.
-* **wait_for_status** - The cluster status to wait before sending some requests like `create_index!`, `delete_index!`, `refresh_index!`, etc. Default is nil that means no wait. Other possible values are `green`, `yellow`, `red`.
-* **readonly** - If true, the index will be read-only. Any attempt to write to the index will raise an exception. Default: `false`.
+* **client=** - The elasticsearch/opensearch client. Default: `Elasticsearch::Client.new`. (Already covered in the previous section)
+* **index_prefix=** - The prefix to be added to the index name. Default: `nil`. This is useful when you want to use the same cluster for different environments (e.g. `development`, `staging`, `production`). Or when you want to isolate the indices of different contexts (e.g. `sales`, `customers`, `products`).
+* **settings=** - The index settings. Default: `{}`. You can use this to set the number of shards, replicas, etc. The value of this setting will be merged with the index settings.
+* **mappings=** - The index mappings. Default: `{}`. You can use this to set the index mappings. The value of this setting will be merged with the index mappings.
+* **wait_for_status=** - The cluster status to wait before sending some requests like `create_index!`, `delete_index!`, `refresh_index!`, etc. Default is nil that means no wait. Other possible values are `green`, `yellow`, `red`.
+* **readonly=** - If true, the index will be read-only. Any attempt to write to the index will raise an exception. Default: `false`.
 
 below is a full example of the cluster configuration:
 
