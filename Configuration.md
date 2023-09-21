@@ -1,5 +1,3 @@
-# Configuration
-
 To get started, you need to create the configuration file with the elasticsearch/opensearch cluster connection information. You can use the CLI tool to generate the configuration file:
 
 ```bash
@@ -28,15 +26,15 @@ Esse.configure do |config|
 end
 ```
 
-## Global Configurations
+# Global Configurations
 
 * **indices_directory=** - The directory where the index classes are located. Default: `app/indices`
 * **bulk_wait_interval=** - The time to wait before sending the bulk request to the elasticsearch/opensearch cluster. Default: `0.1`
 
-## Cluster Configurations
+# Cluster Configurations
 
 
-### Elasticsearch/Opensearch Client
+## Elasticsearch/Opensearch Client
 You can use this gem one or more elasticsearch/opensearch clusters. The only limitation is that the version of `elasticsearch-ruby` or `opensearch-ruby` gem should be the same for all clusters. This is because the gem uses the `Elasticsearch::Client` class to send requests to the cluster.
 
 To configure the cluster, you can use the `cluster` method:
@@ -75,7 +73,7 @@ class CustomerIndex < Esse::Index
 end
 ```
 
-### Other tweaks
+## Other tweaks
 
 There are many other configurations you can set in the cluster:
 
@@ -120,7 +118,7 @@ Esse.configure do |config|
 end
 ```
 
-## YAML Configuration
+# YAML Configuration
 
 You can also use a YAML file to configure the gem. You can use the `load` method to load the configuration from a YAML file:
 
@@ -172,7 +170,7 @@ development:
       readonly: false
 ```
 
-## Logging
+# Logging
 
 The gem uses the `Logger` class to log messages. You can set it by calling the `Esse.logger=` method:
 
@@ -180,7 +178,7 @@ The gem uses the `Logger` class to log messages. You can set it by calling the `
 Esse.logger = Logger.new(STDOUT)
 ```
 
-## Final Notes
+# Final Notes
 
 The `Esse.configure` method is a singleton. So, you can call it multiple times in different places of your application. The configurations will be merged.
 
