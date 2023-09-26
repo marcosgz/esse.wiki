@@ -160,3 +160,11 @@ class GeosIndex::Documents::CityDocument < Esse::Document
   end
 end
 ```
+
+[Elasticsearch 5.x or lower requires a `type`](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/removal-of-types.html) to be defined for each document. You can define the type using the `#type` method or by rendering `_type: 'doc_type'` in hash documents.
+
+In the document level you can also define the `#routing` method to define the [routing](https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-routing-field.html) of the document.
+
+
+Please look at the [Esse::Document source code](https://github.com/marcosgz/esse/blob/master/lib/esse/document.rb) to see all the methods you can override.
+
