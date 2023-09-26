@@ -263,12 +263,11 @@ ArticlesIndex.settings_hash
 
 # Index Mappings
 
-The index mappings are responsible for defining the [index mappings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-mappings) It can be defined using the `mappings` method. The `mappings` method accepts a block or a `Hash` as argument.
+The index mappings are responsible for defining the [index mappings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-mappings) It can be defined using the `mappings` method:
 
 ```ruby
 class ArticlesIndex < Esse::Index
   mappings do
-    # Usefull when you need to define dynamic mappings
     {
       properties: {
         title: { type: 'text' },
