@@ -324,3 +324,43 @@ ArticlesIndex.mappings_hash
 ```
 
 If you are working with elasticsearch 5.x and lower, you must define a `type` in the mappings' properties. Please adjust accordingly your needs.
+
+# Naming and Aliases
+
+The index name is defined by the class name. The `ArticlesIndex` class will be represented by the `articles` index. If you want to change the index name, you can use the `index_name=` method:
+
+```ruby
+class ArticlesIndex < Esse::Index
+  self.index_name = 'my_articles'
+end
+```
+
+This gem uses a combination of `index_prefix` + `index_name` + `index_suffix` to define the real index name. And the `alias` is defined by the index name without the suffix. This is useful to implement a zero-downtime deployment strategy. Please refer to the (https://www.elastic.co/blog/changing-mapping-with-zero-downtime) article for more details.
+
+* **index_prefix** is a prefix that can be defined in the `Esse.config.custer.index_prefix=`. It's useful to separate the indexes by environment.
+* **index_name** is the index name defined by the class name. The `ArticlesIndex` class will be represented by the `articles` index.
+* **index_suffix** is automatically generated with a current timestamp in the `%Y%m%d%H%M%S` format. Unless you define a hardcoded `index_suffix=` in the index class.
+
+Here is an example of how the index name is generated:
+
+```ruby
+> Esse.config.cluster.index_prefix = 'esse'
+=> "esse"
+> ArticlesIndex.index_name
+=> "esse_articles"
+> ArticlesIndex.index_name(suffix: 'v2')
+=> "esse_articles_v2"
+```
+
+The `suffix` parameter is available in most of the methods that interact with the index. Including the CLI commands. This is useful for long running tasks that can be performed in the background without affecting the current index.
+
+Let's say you have a braking change in the index mappings and you need to reindex all the documents. You can create a new index with the new mappings and reindex all the documents from the old index to the new one. When the reindex is done, you can switch the alias to the new index and delete the old one. This way, you can perform the reindex without affecting the current index.
+
+```ruby
+suffix = Esse.timestamp # => "20230926104030"
+ArticlesIndex.create_index(suffix: suffix)
+ArticlesIndex.import(suffix: suffix)
+ArticlesIndex.update_aliases(suffix: suffix)
+```
+
+Sure you can do it in the CLI too, but it's covered in the [CLI](https://github.com/marcosgz/esse/wiki/CLI) wiki.
