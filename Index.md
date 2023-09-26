@@ -89,3 +89,74 @@ end
 GeosIndex.constants.include?(:County)
 => false
 ```
+
+## Collection
+
+The `collection` block is responsible for fetching the data from the datasource. It must receive a `context` keyword-arguments and a `block` that must be called with the fetched data. The `context` can be anything you want, but it's important to implement `:id` filter to fetch a single document.
+
+A collection can be defined through a block or a class that implements the `Enumerable` interface.
+
+```ruby
+# app/indices/geos_index.rb
+class GeosIndex < Esse::Index
+  repository :county do
+    collection do |**context, &block|
+      # ...
+    end
+  end
+
+  repository :city do
+    collection Collections::CityCollection
+  end
+end
+
+# app/indices/geos_index/collections/city_collection.rb
+class GeosIndex::Collections::CityCollection
+  include Enumerable
+
+  # @param [Hash] context
+  def initialize(**context)
+    @context = context
+  end
+
+  # @yield [Array<Object>] batch of objects
+  def each(&block)
+    # ...
+  end
+end
+```
+
+## Document
+
+The `document` block is responsible for coerce each item of collection into a Esse::Document. It will always receive each item of the collection and a `context` keyword-arguments. The `context` can be anything you want, apply filters, policies, etc.
+
+A document can be defined through a block or a class that implements the `Esse::Document` interface.
+
+```ruby
+# app/indices/geos_index.rb
+class GeosIndex < Esse::Index
+  repository :county do
+    document do |item, **context|
+      { _id: item.id, name: item.name }
+    end
+  end
+
+  repository :city do
+    document Documents::CityDocument
+  end
+end
+
+# app/indices/geos_index/documents/city_document.rb
+class GeosIndex::Documents::CityDocument < Esse::Document
+  # @return [String]
+  def id
+    object.id
+  end
+
+  # @return [Hash]
+  def source
+    # You can access the context using the `options` method
+    { name: object.name }
+  end
+end
+```
