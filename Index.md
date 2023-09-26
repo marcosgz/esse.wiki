@@ -30,7 +30,7 @@ Now, let's see what's happening here:
 - The `ArticlesIndex` class inherits from `Esse::Index` and defines a `respository` block.
 - The `respository` block defines a new repo identified by `:article` with a `collection` and a `document`.
 - The `collection` block is responsible for fetching data from a datasource. It may receive a `context` that can be used to filter the data and a `block` that must be called with the fetched data
-- The `document` block is responsible for transforming each item of collection into a Esse::Document. Note that we are using a `Hash` as a document to keep things simpler, but under the hood, it will be converted to a `Esse::Document` object.
+- The `document` block is responsible for transforming each item of collection into a Esse::Document. Note that we are using a `Hash` as a document to keep things simpler, but under the hood, it will be converted to a generic `Esse::HashDocument` object. Always prefer to implement your own `Esse::Document` class.
 
 ```ruby
 > ArticlesIndex.documents
