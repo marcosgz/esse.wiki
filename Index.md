@@ -168,3 +168,49 @@ In the document level you can also define the `#routing` method to define the [r
 
 Please look at the [Esse::Document source code](https://github.com/marcosgz/esse/blob/master/lib/esse/document.rb) to see all the methods you can override.
 
+## ActiveRecord Repository
+
+As most of Ruby applications are built on Rails, I'm going to show how to create a Esse Index loading data from an ActiveRecord model.
+
+```ruby
+# app/indices/geographies_index.rb
+class GeographiesIndex < Esse::Index
+  repository :city do
+    collection do |**context, &block|
+      query = ::City.includes(:state)
+      query = query.where(id: context[:id]) if context[:id]
+      query = query.where(state_abbr: context[:state_abbr]) if context[:state_abbr]
+      query.find_in_batches(&block)
+    end
+
+    document do |city, **_context|
+      {
+        _id: city.id,
+        name: city.name,
+        state: {
+          id: city.state.id,
+          name: city.state.name,
+        }
+      }
+    end
+  end
+end
+```
+
+But thanks to the plugin system, we can use the [esse-active_record](https://github.com/marcosgz/esse-active_record) and simplify the implementation above with a few lines of code:
+
+```ruby
+# app/indices/geographies_index.rb
+class GeographiesIndex < Esse::Index
+  plugin :active_record
+
+  repository :city do
+    collection ::City.includes(:state) do
+      scope :state_abbr, ->(abbr) { where(state_abbr: abbr) }
+    end
+    document Documents::CityDocument
+  end
+end
+```
+
+Much better, huh? The `esse-active_record` plugin will automatically create a `collection` block. You can define multiple scopes to handle the `context` filters. There is also a pretty nice feature named `batch_context` that can be useful to preload associations. Please refer to the [esse-active_record](https://github.com/marcosgz/esse-active_record#collection-batch-context) documentation for more details and more examples.
