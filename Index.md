@@ -50,4 +50,42 @@ Now let's go deeper in each part of the index definition.
 
 # Repository
 
-TODO
+The `repository` is used to define a data source for the index. It can be a database table, a file, a web service, etc. The repository is responsible for fetching the data, enriching it and transforming it into documents. One index can have multiple repositories.
+
+
+Defining a repository with a block:
+
+```ruby
+class GeosIndex < Esse::Index
+  repository :county do
+    # ...
+  end
+
+  repository :city do
+    # ...
+  end
+end
+```
+
+The identifier of the repository must be unique within the index. As default, a constantized version of the identifier will be used as the repository class name. In the example above, the `:county` repository will be represented by the `GeosIndex::County` class and the `:city` repository will be represented by the `GeosIndex::City` class. You can also access the repositories using `GeosIndex.repo` method:
+
+```ruby
+> GeosIndex.repo(:county) == GeosIndex::County
+=> true
+
+> GeosIndex.repo_hash
+=> {"county"=>GeosIndex::County, "city"=>GeosIndex::City}
+
+```
+
+If you don't want to generate the repo constant, you can pass `const: false` to the `repository` method:
+
+```ruby
+class GeosIndex < Esse::Index
+  repository :county, const: false do
+    # ...
+  end
+end
+GeosIndex.constants.include?(:County)
+=> false
+```
