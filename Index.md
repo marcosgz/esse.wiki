@@ -214,3 +214,114 @@ end
 ```
 
 Much better, huh? The `esse-active_record` plugin will automatically create a `collection` block. You can define multiple scopes to handle the `context` filters. There is also a pretty nice feature named `batch_context` that can be useful to preload associations. Please refer to the [esse-active_record](https://github.com/marcosgz/esse-active_record#collection-batch-context) documentation for more details and more examples.
+
+# Index Settings
+
+The index settings are responsible for defining the [index settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-settings) It can be defined using the `settings` method. The `settings` method accepts a block or a `Hash` as argument.
+
+```ruby
+class ArticlesIndex < Esse::Index
+  settings number_of_shards: 2, number_of_replicas: 1
+end
+
+# or
+class ArticlesIndex < Esse::Index
+  settings do
+    # Usefull when you need to define dynamic settings
+    {
+      number_of_shards: 2,
+      number_of_replicas: 1,
+    }
+  end
+end
+```
+
+If you want something more complex, you can pass as argument any object. The object must respond to `#to_h` and return a `Hash` with the settings definition.
+
+Note that the `settings` can also be defined in the `Esse.config.custer`. The global `settings` will be deep merged with the settings defined in the index.
+
+```ruby
+# config/initializers/esse.rb
+Esse.configure do |config|
+  config.cluster do |cluster|
+    cluster.settings = {
+      number_of_shards: 2,
+      number_of_replicas: 0,
+      refresh_interval: '30s',
+    }
+  end
+end
+
+# app/indices/articles_index.rb
+class ArticlesIndex < Esse::Index
+  settings number_of_replicas: 1
+end
+
+ArticlesIndex.settings_hash
+# => {:settings=>{:number_of_shards=>2, :number_of_replicas=>1, :refresh_interval=>"30s"}}
+```
+
+# Index Mappings
+
+The index mappings are responsible for defining the [index mappings](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html#index-modules-mappings) It can be defined using the `mappings` method. The `mappings` method accepts a block or a `Hash` as argument.
+
+```ruby
+class ArticlesIndex < Esse::Index
+  mappings do
+    # Usefull when you need to define dynamic mappings
+    {
+      properties: {
+        title: { type: 'text' },
+        body: { type: 'text' },
+      }
+    }
+  end
+end
+```
+
+If you want something more complex, you can pass as argument any object. The object must respond to `#to_h` and return a `Hash` with the mappings definition.
+
+Note that the `mappings` can also be defined in the `Esse.config.custer`. The global `mappings` will be deep merged with the mappings defined in the index.
+
+```ruby
+# config/initializers/esse.rb
+Esse.configure do |config|
+  config.cluster do |cluster|
+    cluster.mappings = {
+      dynamic_templates: [
+        {
+          strings_as_keywords: {
+            mapping: {
+              ignore_above: 1024,
+              type: 'keyword',
+            },
+            match_mapping_type: 'string',
+          },
+        },
+      ],
+      properties: {
+        created_at: { type: 'date' },
+      },
+    }
+  end
+end
+
+# app/indices/articles_index.rb
+class ArticlesIndex < Esse::Index
+  mappings do
+    {
+      properties: {
+        title: { type: 'text' },
+        body: { type: 'text' },
+      }
+    }
+  end
+end
+
+ArticlesIndex.mappings_hash
+# => {:mappings=>
+#   {:dynamic_templates=>[{:strings_as_keywords=>{:mapping=>{:ignore_above=>1024, :type=>"keyword"}, :match_mapping_type=>"string"}}],
+#    :properties=>{:created_at=>{:type=>"date"}, :title=>{:type=>"text"}, :body=>{:type=>"text"}}}}
+```
+
+If you are working with elasticsearch 5.x and lower, you must define a `type` in the mappings' properties. Please adjust accordingly your needs.
