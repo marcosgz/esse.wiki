@@ -357,10 +357,31 @@ The `suffix` parameter is available in most of the methods that interact with th
 Let's say you have a braking change in the index mappings and you need to reindex all the documents. You can create a new index with the new mappings and reindex all the documents from the old index to the new one. When the reindex is done, you can switch the alias to the new index and delete the old one. This way, you can perform the reindex without affecting the current index.
 
 ```ruby
-suffix = Esse.timestamp # => "20230926104030"
-ArticlesIndex.create_index(suffix: suffix)
-ArticlesIndex.import(suffix: suffix)
-ArticlesIndex.update_aliases(suffix: suffix)
+# Create initial index
+> ArticlesIndex.create_index(alias: true)
+=> {"acknowledged"=>true, "shards_acknowledged"=>true, "index"=>"esse_articles_20230926105739"}
+> ArticlesIndex.indices_pointing_to_alias
+=> ["esse_articles_20230926105739"]
+
+# Let's say you have a braking change in the index mappings and you need to reindex all the documents.
+> suffix = Esse.timestamp
+=> "20230926105811"
+> ArticlesIndex.create_index(suffix: suffix, alias: false)
+=> {"acknowledged"=>true, "shards_acknowledged"=>true, "index"=>"esse_articles_20230926105811"}
+> ArticlesIndex.indices_pointing_to_alias
+=> ["esse_articles_20230926105739"]
+> ArticlesIndex.import(suffix: suffix)
+=> 231
+
+# Now you can switch the alias to the new index and delete the old one.
+> ArticlesIndex.update_aliases(suffix: suffix)
+=> {"acknowledged"=>true}
+> ArticlesIndex.indices_pointing_to_alias
+=> ["esse_articles_20230926105811"]
+
+# And finally delete the old index
+> ArticlesIndex.delete_index(suffix: "20230926105739")
+=> {"acknowledged"=>true}
 ```
 
-Sure you can do it in the CLI too, but it's covered in the [CLI](https://github.com/marcosgz/esse/wiki/CLI) wiki.
+Sure you can do it in the CLI too, but it's covered in the [CLI](https://github.com/marcosgz/esse/wiki/CLI) section.
