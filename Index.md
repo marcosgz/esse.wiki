@@ -384,4 +384,6 @@ Let's say you have a braking change in the index mappings and you need to reinde
 => {"acknowledged"=>true}
 ```
 
-Sure you can do it in the CLI too, but it's covered in the [CLI](https://github.com/marcosgz/esse/wiki/CLI) section.
+You can do it in the CLI too, but it's covered in the [CLI](https://github.com/marcosgz/esse/wiki/CLI) section.
+
+Make sure to check the [Operations](https://github.com/marcosgz/esse/wiki/Operations) wiki page for more details about the operations you can perform in the index.
