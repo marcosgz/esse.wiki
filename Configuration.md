@@ -189,13 +189,15 @@ Esse.config.indices_directory # => "app/indices"
 
 Esse.config.cluster(:default).client # => #<Elasticsearch::Transport::Client:0x00007f8b1c0b6b58>
 
-Esse.config.cluster(:default).wait_for_status! # => :ok
+Esse.config.cluster(:default).client == Esse.config.cluster.client # => true
 
-Esse.config.cluster(:default).readonly? # => false
+Esse.config.cluster.wait_for_status! # => :ok
 
-Esse.config.cluster(:default).index_prefix # => "development"
+Esse.config.cluster.readonly? # => false
 
-Esse.config.cluster(:default).info # { ... }
+Esse.config.cluster.index_prefix # => "development"
+
+Esse.config.cluster.info # { ... }
 ```
 
 Take a look at the [Esse::Config](https://github.com/marcosgz/esse/blob/master/lib/esse/config.rb) and [Esse::Cluster](https://github.com/marcosgz/esse/blob/master/lib/esse/cluster.rb) classes to see all available methods.
