@@ -15,7 +15,9 @@ The `config/esse.rb` is the most common place for the `esse` configuration file.
 2. config/esse.rb
 3. config/initializers/esse.rb
 
-As the `esse` cli is a framework-agnostic tool, it doesn't know what dependencies are you using in your index classes. So, you should require the dependencies or bootstrap your application manually. For example, if you are using Rails, you can require the `config/environment.rb` file:
+As the `esse` cli is a framework-agnostic tool, it doesn't know what dependencies are you using in your index classes. So, you should require the dependencies or bootstrap your application manually. 
+
+If you are using Rails, you should require the `config/environment.rb` file: _(Note that [esse-rails](github.com/marcosgz/esse-rails) does this automatically plus a better logging and instrumentation)_
 
 ```ruby
 # config/esse.rb
